@@ -3130,6 +3130,20 @@ html[data-theme="gold"]{
       <button class="btn tiny" id="auraClearKey">امسح المفتاح</button>
     </div>
     <div class="note" id="auraTestOut" hidden style="margin:6px 0 0"></div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:10px 0" />
+    <label for="gemini-api-key-input">مفتاح Gemini المباشر (يُحفظ محلياً في متصفحك فقط)</label>
+    <div id="api-key-box" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+      <input
+        type="password"
+        id="gemini-api-key-input"
+        placeholder="أدخل مفتاح API هنا..."
+        autocomplete="off"
+        style="flex:1; min-width:160px;"
+      />
+      <button type="button" class="btn tiny" id="save-api-key-btn">حفظ المفتاح</button>
+      <button type="button" class="btn tiny" id="clear-api-key-btn">حذف المفتاح</button>
+      <span id="api-key-status" class="note" style="margin:0;"></span>
+    </div>
   </div>
 
   <div class="aura-log" id="auraLog"></div>
@@ -16227,6 +16241,89 @@ if (Aura && Array.isArray(Aura.knowledge)) {
 window.HFT = { State, SCALES, Scale, Audio_, Loop, Metro, Recorder, Lib, renderFx, bufferToMp3, bufferToWav, applyTheme, Wave, LiveLoop, Karaoke, INSTRUMENTS, Tap, extractMelody, detectPitch, downsample, Layers, Calib, projectSnapshot, applyProject, Challenge, Voice, normalizeAr, Aura, AURA_TOOLS, Meter, toggleMute, Midi, MelodyMaker, splitWord, Tuner, Drone, Practice, Teleprompter, Chords, parseMidi, Warmer, VocalRange, Shadow, SimpleMode, Chains, normalizeToTarget, buildCleanChain, Breaths, Templates, PracticeLoop, exportStems, LayerMix, MetroSounds, Takes, StudioTimer, GuideScale, analyzeLevels, levelVerdict, micTest, combineTakes, showLevels, Songbook, ChordSheet, SessionReport, rateTake, IdeaGen, MaqamTour, AIProviders, autoFix, CoverArt, Loudness, IntroOutro, StudioPro, ShareHub, LearnPath, DailyTask, LearnChallenges, CoachStats, AccuracyCoach, FxRack, Flashcards, MaqamCompare, MelodySketch, Spectrum, Glossary, TrainingPlan, Soundboard, EarTrainer, MaqamAnalyzer, ProgressionLab, SessionPoster, LiveEQ, BeatDetector, RhymeBook, ImprovCards, GrooveLibrary, TimingJudge, ThemeGallery, TakeCompare, FretboardMap, BandPreset, PianoRoll, SlowLooper, CircleOfFifths, RhythmCycles, MeterCalc, ComfortKeys };
 
 console.log("%cمسرح الترددات المخفية جاهز 🎭", "color:#8cf0ff;font-weight:bold");
+})();
+</script>
+<script>
+(() => {
+  const STORAGE_KEY = "aura_gemini_api_key";
+  const inputEl = document.getElementById("gemini-api-key-input");
+  const saveBtn = document.getElementById("save-api-key-btn");
+  const clearBtn = document.getElementById("clear-api-key-btn");
+  const statusEl = document.getElementById("api-key-status");
+
+  if (!inputEl || !saveBtn || !clearBtn) return;
+
+  function setStatus(msg, isError = false) {
+    if (!statusEl) return;
+    statusEl.textContent = msg;
+    statusEl.style.color = isError ? "#c62828" : "#2e7d32";
+  }
+
+  function readKey() {
+    try {
+      return (localStorage.getItem(STORAGE_KEY) || "").trim();
+    } catch (e) {
+      return "";
+    }
+  }
+
+  // تحميل المفتاح المحفوظ مسبقاً عند فتح الصفحة
+  const existingKey = readKey();
+  if (existingKey) {
+    inputEl.value = existingKey;
+    setStatus("تم تحميل المفتاح المحفوظ محلياً");
+  }
+
+  saveBtn.addEventListener("click", () => {
+    const cleanKey = inputEl.value.trim();
+    if (!cleanKey) {
+      setStatus("يرجى إدخال مفتاح صحيح أولاً", true);
+      return;
+    }
+    try {
+      localStorage.setItem(STORAGE_KEY, cleanKey);
+      setStatus("تم حفظ المفتاح في متصفحك فقط");
+    } catch (e) {
+      setStatus("تعذّر الحفظ في المتصفح (قد يكون التخزين المحلي معطّلاً)", true);
+    }
+  });
+
+  clearBtn.addEventListener("click", () => {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (e) { /* تجاهل */ }
+    inputEl.value = "";
+    setStatus("تم حذف المفتاح من المتصفح");
+  });
+
+  // دالة مساعدة تقرأ المفتاح عند الحاجة لإرسال طلب API
+  window.getStoredApiKey = function () {
+    return readKey();
+  };
+
+  window.askGemini = async function askGemini(promptText) {
+    const apiKey = window.getStoredApiKey();
+    if (!apiKey) {
+      throw new Error("أدخل مفتاح API واحفظه أولاً قبل الإرسال.");
+    }
+
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: promptText }] }]
+      })
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error?.message || "فشل الاتصال بالواجهة البرمجية");
+    }
+
+    return data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+  };
 })();
 </script>
 </body>
