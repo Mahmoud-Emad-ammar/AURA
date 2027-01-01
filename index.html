@@ -1586,6 +1586,30 @@ html[data-theme="gold"]{
 .ck-item span{font-size:11px}
 .ck-empty{margin-top:8px;font-size:11.5px;color:var(--txt-dim);padding:10px;border:1px dashed var(--line);border-radius:10px;text-align:center}
 </style>
+<style id="v128-styles">
+.sidebar-nav{padding:10px 12px;border-bottom:1px solid var(--line);background:rgba(124,92,255,.04);position:sticky;top:0;z-index:5;backdrop-filter:blur(8px)}
+#sidebarSearch{width:100%;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--txt);font-size:12px;outline:none}
+html[data-theme="light"] #sidebarSearch{background:rgba(20,28,60,.05)}
+#sidebarSearch:focus{border-color:var(--accent,#7c5cff)}
+.sidebar-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.sb-tab{padding:4px 8px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--txt-dim);font-size:11px;cursor:pointer;transition:.15s}
+.sb-tab:hover,.sb-tab.active{background:rgba(124,92,255,.22);border-color:rgba(124,92,255,.55);color:var(--txt)}
+.group[data-v128-hidden="1"]{display:none !important}
+.ba-box{margin-top:10px;padding:10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.ba-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.ba-wave-wrap{display:flex;flex-direction:column;gap:4px}
+.ba-wave-wrap small{font-size:10px;color:var(--txt-dim)}
+.ba-wave-wrap canvas{width:100%;height:52px;border-radius:8px;background:rgba(0,0,0,.25);border:1px solid var(--line)}
+html[data-theme="light"] .ba-wave-wrap canvas{background:rgba(20,28,60,.06)}
+.flp-win{position:fixed;bottom:56px;left:18px;width:min(340px,92vw);z-index:120;border-radius:14px;border:1px solid var(--line);background:var(--panel,#111528);color:var(--txt);box-shadow:0 18px 42px rgba(0,0,0,.45);overflow:hidden;display:flex;flex-direction:column}
+.flp-win[hidden]{display:none !important}
+.flp-head{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;cursor:grab;user-select:none;touch-action:none;background:rgba(124,92,255,.14);border-bottom:1px solid var(--line);font-size:12px;font-weight:700}
+.flp-head:active{cursor:grabbing}
+.flp-body{padding:10px;display:flex;flex-direction:column;gap:8px}
+.flp-body textarea{width:100%;min-height:84px;resize:vertical;padding:8px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--txt);font-size:13px;line-height:1.5;outline:none}
+html[data-theme="light"] .flp-body textarea{background:rgba(20,28,60,.05)}
+.flp-result{font-size:11px;line-height:1.5;padding:7px 9px;border-radius:9px;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--txt-dim)}
+</style>
 </head>
 <body>
 
@@ -1696,6 +1720,19 @@ html[data-theme="gold"]{
       <div class="sidebar-head">
         <h2>لوحة التحكّم</h2>
         <span>Control Room</span>
+      </div>
+
+      <div id="sidebarNav" class="sidebar-nav" aria-label="تبويبات وبحث الأدوات">
+        <input type="search" id="sidebarSearch" placeholder="ابحث عن أي أداة... (إيقاع، قوافي، تسجيل)" autocomplete="off" />
+        <div class="sidebar-tabs" id="sidebarTabs" role="tablist">
+          <button type="button" class="sb-tab active" data-cat="all" role="tab">الكل</button>
+          <button type="button" class="sb-tab" data-cat="stage" role="tab">المسرح والصوت</button>
+          <button type="button" class="sb-tab" data-cat="record" role="tab">التسجيل والهندسة</button>
+          <button type="button" class="sb-tab" data-cat="poetry" role="tab">الأناشيد والشعر</button>
+          <button type="button" class="sb-tab" data-cat="train" role="tab">التدريب والتحليل</button>
+          <button type="button" class="sb-tab" data-cat="aura" role="tab">Aura والملفات</button>
+        </div>
+        <button type="button" class="btn tiny" id="openFloatingPadBtn" style="width:100%;margin-top:6px;">📝 افتح دفتر الكتابة والوزن العائم</button>
       </div>
 
       <!-- ---- اختيار الموسيقى ---- -->
@@ -2227,6 +2264,7 @@ html[data-theme="gold"]{
             <h4>اضغط المربعات لتفعيل الأصوات</h4>
             <div class="btn-row" style="margin:0">
               <button class="btn tiny" id="seqSeed">خذ نمط المقطوعة</button>
+              <button class="btn tiny" id="arabicRhythmBtn" title="يولّد نمطاً إيقاعياً حسب المقام والميزان المختار">✨ إيقاع عربي ذكي</button>
               <button class="btn tiny" id="seqMidi">صدّر النمط MIDI</button>
               <button class="btn tiny" id="seqClear">امسح</button>
             </div>
@@ -2607,6 +2645,28 @@ html[data-theme="gold"]{
           <button class="btn ghost small" id="fxReset">افتراضي</button>
         </div>
         <div class="note">بيشتغل على آخر تسجيل عندك (سجّل الأول). تقدر تقارن «الأصل» بالمعالجة قبل ما تنزّل.</div>
+        <div id="beforeAfterBox" class="ba-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+            <b style="font-size:11.5px">⚖️ مقارنة فورية «قبل وبعد»</b>
+            <button type="button" class="btn tiny" id="baRefreshBtn">🔄 تحديث المقارنة</button>
+          </div>
+          <div class="ba-grid">
+            <div class="ba-wave-wrap">
+              <small>الأصل (قبل المعالجة)</small>
+              <canvas id="baOrigWave" width="220" height="52"></canvas>
+            </div>
+            <div class="ba-wave-wrap">
+              <small>المعالج (بعد المؤثرات)</small>
+              <canvas id="baProcWave" width="220" height="52"></canvas>
+            </div>
+          </div>
+          <div class="btn-row" style="gap:6px;margin-top:8px">
+            <button type="button" class="btn tiny" id="baPlayOrig">▶ قبل (الأصل)</button>
+            <button type="button" class="btn tiny" id="baPlayProc">▶ بعد (المعالج)</button>
+            <button type="button" class="btn tiny" id="baStop">⏹ إيقاف</button>
+          </div>
+          <div class="note" id="baStatus" style="margin-top:6px">سجّل صوتك أو اضغط «تحديث المقارنة» لرسم الموجتين والمقارنة اللحظية.</div>
+        </div>
       </section>
 
       <!-- ---- v1.21: بطاقات المراجعة ---- -->
@@ -3024,6 +3084,14 @@ html[data-theme="gold"]{
         </div>
         <div id="shareQrBox" class="qr-box" hidden></div>
         <div id="shareCaptionBox" class="qr-box" hidden></div>
+        <div class="btn-row" style="gap:6px;margin-top:8px;flex-wrap:wrap">
+          <button type="button" class="btn primary tiny" id="bundleExportBtn">📦 تصدير حزمة جلسة كاملة</button>
+          <button type="button" class="btn tiny" id="bundleImportBtn">📂 استيراد حزمة جلسة</button>
+          <input type="file" id="bundleImportFile" accept=".json,application/json" hidden />
+        </div>
+        <div class="note">
+          حزمة الجلسة تحفظ: الإعدادات + اللحن المرسوم + الكلمات + نمط الإيقاع + الميزان + بيانات التعلّم والتحديات في ملف JSON واحد لنقله بين الأجهزة أوفلاين.
+        </div>
         <div class="note">
           رابط المشاركة بيحمل إعدادات المقطع (المقطوعة والمقام والإيقاع) — افتحه في أي جهاز فيلاقي نفس الجو.
           النسخة المعيارية بتعمل ضغطاً خفيفاً وتحسّناً للصوت وتسوية للذروة.
@@ -3095,8 +3163,27 @@ html[data-theme="gold"]{
   <span class="sb">🎹 <b id="sbNote">—</b></span>
   <span class="sb sb-hide">📶 <b id="sbFreq">—</b></span>
   <span class="sb sb-status"><span class="live-dot" id="liveDot"></span><b id="statusText">جاهز للعزف</b></span>
+  <span class="sb sb-hide" id="sbMode" title="وضع التشغيل الحالي">🟢 أوفلاين محلي</span>
+  <span class="sb sb-hide" id="sbStorage" title="حالة التخزين المحلي">💾 التخزين جاهز</span>
   <span class="sb sb-end">🎭 مسرح الترددات المخفية <span class="sb-hide">· يعمل دون إنترنت</span></span>
 </footer>
+
+<!-- ======================= نافذة عائمة للكتابة والوزن والقوافي ======================= -->
+<div id="floatingLyricsPad" class="flp-win" hidden aria-label="دفتر الكتابة والوزن الشعري">
+  <div class="flp-head" id="flpDragHandle">
+    <span>📝 دفتر الكتابة والوزن والقوافي</span>
+    <button type="button" class="btn tiny" id="flpCloseBtn" title="إغلاق" style="padding:2px 7px">✕</button>
+  </div>
+  <div class="flp-body">
+    <textarea id="flpText" placeholder="اكتب أبياتك أو كلماتك هنا أثناء العزف..."></textarea>
+    <div class="btn-row" style="gap:6px;margin:0;flex-wrap:wrap">
+      <button type="button" class="btn primary tiny" id="flpCheckBtn">⚖️ فحص الوزن والقافية</button>
+      <button type="button" class="btn tiny" id="flpCopyBtn">📋 نسخ</button>
+      <button type="button" class="btn tiny" id="flpClearBtn">🗑️ مسح</button>
+    </div>
+    <div class="flp-result" id="flpResult">اكتب سطراً أو بيتاً واضغط «فحص الوزن والقافية» لعرض عدد المقاطع وأقرب بحر والقوافي المقترحة.</div>
+  </div>
+</div>
 
 <!-- ======================= لوحة Aura ======================= -->
 <section class="aura-panel" id="auraPanel" aria-label="Aura" hidden>
@@ -16401,6 +16488,501 @@ console.log("%cمسرح الترددات المخفية جاهز 🎭", "color:#
 
     return data.candidates?.[0]?.content?.parts?.[0]?.text || "";
   };
+})();
+</script>
+<script id="v128-upgrades">
+(() => {
+  "use strict";
+  const H = window.HFT || {};
+
+  /* ============================================================
+     1) منسّق دورة حياة الصوت والمؤقتات (AudioCoordinator)
+     ============================================================ */
+  const AudioCoordinator = {
+    activeSource: null,
+    stopConflicting(nextSource) {
+      this.activeSource = nextSource;
+      const stoppers = [
+        ["rhythmCycles", () => H.RhythmCycles?.stop?.(true)],
+        ["guideScale", () => H.GuideScale?.stop?.()],
+        ["slowLooper", () => H.SlowLooper?.stop?.()],
+        ["practiceLoop", () => H.PracticeLoop?.stop?.()],
+        ["warmer", () => H.Warmer?.stop?.()],
+        ["baCompare", () => BeforeAfterCompare?.stop?.()],
+      ];
+      stoppers.forEach(([name, fn]) => {
+        if (name !== nextSource) {
+          try { fn(); } catch (e) {}
+        }
+      });
+    }
+  };
+
+  /* ============================================================
+     2) تبويبات اللوحة الجانبية والبحث السريع (UIController)
+     ============================================================ */
+  const CAT_RULES = [
+    { cat: "stage", ids: ["cfPanel", "rcPanel", "sbPanel", "grPanel", "fbPanel", "bandPanel", "tgPanel"], re: /اختَر الموسيقى|الموجة الصوتية|السلم الموسيقي|اللوب الخلفي|الحلقة الحيّة|المظهر والعرض|شبكة الإيقاع|أدوات سريعة|العزف بالكيبورد|تحدّي المفاتيح/ },
+    { cat: "record", ids: ["fxPanel", "slPanel", "eqPanel", "studioProPanel", "tcPanel"], re: /سجّل صوتك|طبقات التسجيل|مكتبة التسجيلات|معالج الصوت|الاستوديو الاحترافي|معادل الصوت|مقارنة التكرارات|التكرار البطيء/ },
+    { cat: "poetry", ids: ["mcPanel", "rhymePanel", "tpPanel", "impPanel", "posterPanel"], re: /استوديو الأناشيد|شاشة الكلمات|معجم القوافي|حاسبة الوزن|خلية الارتجال|بوستر الجلسة/ },
+    { cat: "train", ids: ["singerRoom", "acPanel", "fcPanel", "mqPanel", "sketchPanel", "specPanel", "glPanel", "planPanel", "earPanel", "maqPanel", "progPanel", "bdPanel", "tjPanel", "prPanel", "ckPanel", "learnPanel"], re: /غرفة المغني|مدرّب دقّة|بطاقات المراجعة|مقارنة المقامات|دفتر الألحان|محلّل الطيف|قاموس|خطة التدريب|تدريب السمع|محلّل المقام|مختبر التوليفات|كاشف الإيقاع|قياسات التوقيت|مخطط النوتة|المفاتيح المريحة|مسار التعلّم/ },
+    { cat: "aura", ids: ["sharePanel"], re: /اتكلّم مع التطبيق|المشاركة والنشر|أدوات متقدّمة/ },
+  ];
+
+  const UIController = {
+    currentCat: "all",
+    query: "",
+    tagGroups() {
+      const groups = document.querySelectorAll("#sidebar .sidebar-inner > section.group");
+      groups.forEach((sec) => {
+        if (sec.dataset.cat) return;
+        const id = sec.id || "";
+        const titleEl = sec.querySelector(".group-title");
+        const titleTxt = (titleEl?.textContent || "").trim();
+        let cat = "stage";
+        for (const rule of CAT_RULES) {
+          if (rule.ids.includes(id) || rule.re.test(titleTxt)) {
+            cat = rule.cat;
+            break;
+          }
+        }
+        sec.dataset.cat = cat;
+      });
+    },
+    applyFilter() {
+      const q = this.query.trim().toLowerCase();
+      const cat = this.currentCat;
+      const groups = document.querySelectorAll("#sidebar .sidebar-inner > section.group");
+      groups.forEach((sec) => {
+        const matchCat = cat === "all" || sec.dataset.cat === cat;
+        const matchQ = !q || (sec.textContent || "").toLowerCase().includes(q);
+        sec.dataset.v128Hidden = (matchCat && matchQ) ? "0" : "1";
+      });
+    },
+    setCat(cat) {
+      this.currentCat = cat || "all";
+      document.querySelectorAll("#sidebarTabs .sb-tab").forEach((b) => {
+        b.classList.toggle("active", b.dataset.cat === this.currentCat);
+      });
+      this.applyFilter();
+    },
+    init() {
+      this.tagGroups();
+      document.querySelectorAll("#sidebarTabs .sb-tab").forEach((btn) => {
+        btn.addEventListener("click", () => this.setCat(btn.dataset.cat));
+      });
+      const searchEl = document.getElementById("sidebarSearch");
+      searchEl?.addEventListener("input", () => {
+        this.query = searchEl.value || "";
+        this.applyFilter();
+      });
+    }
+  };
+
+  /* ============================================================
+     3) مُولّد إيقاعات عربي بالذكاء المحلي (ArabicRhythmGen)
+     ============================================================ */
+  const ArabicRhythmGen = {
+    patternsByCycle: {
+      reach:  { kick: [0, 6, 12], snare: [3, 9, 14], hat: [0, 2, 4, 6, 8, 10, 12, 14], bass: [0, 6, 12] },
+      lamma:  { kick: [0, 4, 10], snare: [2, 6, 10, 14], hat: [0, 2, 4, 6, 8, 10, 12, 14], bass: [0, 4, 10, 12] },
+      samsun: { kick: [0, 6, 12], snare: [4, 10], hat: [0, 2, 4, 6, 8, 10, 12, 14], bass: [0, 6] },
+      mouhal: { kick: [0, 8], snare: [4, 12, 14], hat: [2, 6, 10, 14], bass: [0, 8] },
+      four:   { kick: [0, 4, 8, 12], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14], bass: [0, 8] },
+      seven:  { kick: [0, 4, 8], snare: [2, 6, 10, 12], hat: [0, 2, 4, 6, 8, 10, 12], bass: [0, 4, 8] },
+      five:   { kick: [0, 4, 10], snare: [2, 8, 14], hat: [0, 2, 4, 6, 8, 10, 12, 14], bass: [0, 4, 10] },
+      six:    { kick: [0, 6, 12], snare: [3, 9, 15], hat: [0, 2, 3, 6, 8, 9, 12, 15], bass: [0, 6] },
+    },
+    leadByMaqam: {
+      bayati:   [0, 3, 6, 10, 12, 14],
+      rast:     [0, 4, 6, 8, 12, 14],
+      saba:     [0, 2, 7, 10, 13],
+      nahawand: [0, 3, 7, 11, 14],
+      kurd:     [0, 2, 5, 8, 11, 14],
+      hijaz:    [0, 1, 4, 7, 10, 12, 15],
+      sikah:    [0, 3, 6, 9, 12, 15],
+    },
+    generate() {
+      const St = H.State;
+      if (!St || !St.seq) return null;
+      const cycleId = H.RhythmCycles?.cur || "reach";
+      const cycleInfo = H.RhythmCycles?.cycle?.() || { n: "دور الوصولي", bpm: St.bpm };
+      const scaleId = St.scale || "bayati";
+      const base = this.patternsByCycle[cycleId] || this.patternsByCycle.reach;
+      const leadSteps = this.leadByMaqam[scaleId] || [0, 4, 8, 12, 14];
+
+      // تصفير الشبكة وبناء النمط المخصّص
+      ["bass", "kick", "snare", "hat", "lead"].forEach((k) => {
+        St.seq[k] = new Array(16).fill(false);
+      });
+      base.kick.forEach((i) => { if (i < 16) St.seq.kick[i] = true; });
+      base.snare.forEach((i) => { if (i < 16) St.seq.snare[i] = true; });
+      base.hat.forEach((i) => { if (i < 16) St.seq.hat[i] = true; });
+      base.bass.forEach((i) => { if (i < 16) St.seq.bass[i] = true; });
+      leadSteps.forEach((i) => {
+        if (i < 16) St.seq.lead[i] = Math.random() > 0.12 || i === 0;
+      });
+      // زخرفة خفيفة للدفّ والهاي حسب المقام
+      if (scaleId === "hijaz" || scaleId === "saba") St.seq.hat[15] = true;
+      if (scaleId === "bayati" || scaleId === "rast") St.seq.snare[15] = Math.random() > 0.4;
+
+      St.seqOn = true;
+      const chk = document.getElementById("seqOn");
+      if (chk) chk.checked = true;
+
+      // إعادة بناء واجهة الشبكة من نفس المعالج الأصلي
+      const grid = document.getElementById("seqGrid");
+      if (grid) {
+        const names = { bass: "باص", kick: "دف", snare: "دفّ", hat: "هاي", lead: "لحن" };
+        grid.innerHTML = "";
+        ["bass", "kick", "snare", "hat", "lead"].forEach((key) => {
+          const r = document.createElement("div");
+          r.className = "seq-row";
+          const nm = document.createElement("span");
+          nm.className = "seq-name";
+          nm.textContent = names[key];
+          const steps = document.createElement("div");
+          steps.className = "seq-steps";
+          for (let i = 0; i < 16; i++) {
+            const b = document.createElement("button");
+            b.className = "seq-cell" + (i % 4 === 0 ? " beat" : "") + (St.seq[key][i] ? " on" : "");
+            b.dataset.row = key;
+            b.dataset.step = String(i);
+            b.title = `${names[key]} — الخطوة ${i + 1}`;
+            b.addEventListener("click", () => {
+              St.seq[key][i] = !St.seq[key][i];
+              b.classList.toggle("on", St.seq[key][i]);
+            });
+            steps.appendChild(b);
+          }
+          r.appendChild(nm);
+          r.appendChild(steps);
+          grid.appendChild(r);
+        });
+      }
+      const scaleName = H.SCALES?.[scaleId]?.name || scaleId;
+      if (typeof toast === "function") {
+        toast("✨", `تم توليد إيقاع عربي (${scaleName} × ${cycleInfo.n}) وتفعيله في الشبكة`);
+      }
+      return { scale: scaleId, cycle: cycleId, seq: St.seq };
+    },
+    init() {
+      document.getElementById("arabicRhythmBtn")?.addEventListener("click", () => this.generate());
+    }
+  };
+
+  /* ============================================================
+     4) نافذة عائمة قابلة للسحب للكتابة والوزن والقوافي (FloatingLyricsPad)
+     ============================================================ */
+  const FloatingLyricsPad = {
+    KEY: "hft-floating-lyrics",
+    el: null,
+    init() {
+      this.el = document.getElementById("floatingLyricsPad");
+      const openBtn = document.getElementById("openFloatingPadBtn");
+      const closeBtn = document.getElementById("flpCloseBtn");
+      const txt = document.getElementById("flpText");
+      const checkBtn = document.getElementById("flpCheckBtn");
+      const copyBtn = document.getElementById("flpCopyBtn");
+      const clearBtn = document.getElementById("flpClearBtn");
+      const handle = document.getElementById("flpDragHandle");
+      if (!this.el || !txt) return;
+
+      try { txt.value = localStorage.getItem(this.KEY) || ""; } catch (e) {}
+      txt.addEventListener("input", () => {
+        try { localStorage.setItem(this.KEY, txt.value); } catch (e) {}
+      });
+
+      openBtn?.addEventListener("click", () => { this.el.hidden = false; txt.focus(); });
+      closeBtn?.addEventListener("click", () => { this.el.hidden = true; });
+      checkBtn?.addEventListener("click", () => this.analyze());
+      copyBtn?.addEventListener("click", () => {
+        navigator.clipboard?.writeText(txt.value).catch(() => {});
+        if (typeof toast === "function") toast("📋", "تم نسخ الكلمات");
+      });
+      clearBtn?.addEventListener("click", () => {
+        txt.value = "";
+        try { localStorage.removeItem(this.KEY); } catch (e) {}
+        const r = document.getElementById("flpResult");
+        if (r) r.textContent = "تم مسح الدفتر.";
+      });
+
+      // سحب النافذة بالماوس أو اللمس
+      if (handle) {
+        let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+        handle.addEventListener("pointerdown", (e) => {
+          if (e.target.closest("button")) return;
+          dragging = true;
+          const rect = this.el.getBoundingClientRect();
+          sx = e.clientX; sy = e.clientY;
+          ox = rect.left; oy = rect.top;
+          handle.setPointerCapture?.(e.pointerId);
+        });
+        handle.addEventListener("pointermove", (e) => {
+          if (!dragging) return;
+          const nx = Math.max(8, Math.min(window.innerWidth - this.el.offsetWidth - 8, ox + (e.clientX - sx)));
+          const ny = Math.max(8, Math.min(window.innerHeight - 60, oy + (e.clientY - sy)));
+          this.el.style.left = nx + "px";
+          this.el.style.top = ny + "px";
+          this.el.style.bottom = "auto";
+        });
+        handle.addEventListener("pointerup", () => { dragging = false; });
+        handle.addEventListener("pointercancel", () => { dragging = false; });
+      }
+    },
+    analyze() {
+      const txt = (document.getElementById("flpText")?.value || "").trim();
+      const out = document.getElementById("flpResult");
+      if (!out) return;
+      if (!txt) { out.textContent = "اكتب سطراً أو بيتاً أولاً."; return; }
+      const lines = txt.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+      const lastLine = lines[lines.length - 1];
+      let meterText = "";
+      if (H.MeterCalc?.analyze) {
+        const res = H.MeterCalc.analyze(lastLine);
+        const exact = res.exact?.[0];
+        const info = exact
+          ? `مطابق لبحر **${exact.n}** (${exact.word})`
+          : (res.best ? `أقرب بحر: **${res.best.n}** (فرق ${res.best.diff} مقاطع)` : "—");
+        meterText = `المقاطع: ${res.syl} · ${info.replace(/\*\*/g, "")}`;
+      }
+      const words = lastLine.split(/\s+/).filter(Boolean);
+      const lastWord = words[words.length - 1] || "";
+      let rhymeText = lastWord ? `القافية: «${lastWord}»` : "";
+      if (lastWord && H.RhymeBook?.find) {
+        try {
+          const found = H.RhymeBook.find(lastWord) || [];
+          if (found.length) rhymeText += ` · اقتراحات: ${found.slice(0, 6).join(" · ")}`;
+        } catch (e) {}
+      } else if (lastWord && H.RhymeBook) {
+        const suf = lastWord.replace(/[\u064B-\u0652]/g, "").slice(-2);
+        const pool = ["ليل", "جميل", "دليل", "حنين", "يقين", "سنين", "أمل", "جبل", "عمل", "سفر", "قمر", "نظر", "سلام", "كلام", "أحلام", "هوى", "نوى", "دوى", "نور", "سرور", "بحور", "دار", "نار", "أسرار"];
+        const sug = pool.filter((w) => w.endsWith(suf) || w.slice(-1) === suf.slice(-1)).slice(0, 5);
+        if (sug.length) rhymeText += ` · قوافي قريبة: ${sug.join(" · ")}`;
+      }
+      out.textContent = `السطر الأخير (${lines.length} سطر): ${meterText}${rhymeText ? "\n" + rhymeText : ""}`;
+    }
+  };
+
+  /* ============================================================
+     5) مقارنة «قبل وبعد» فورية (BeforeAfterCompare)
+     ============================================================ */
+  const BeforeAfterCompare = {
+    origUrl: "",
+    procUrl: "",
+    origAudio: null,
+    procAudio: null,
+    activeAudio: null,
+    drawWave(canvasId, buffer, color) {
+      const cv = document.getElementById(canvasId);
+      if (!cv || !buffer) return;
+      const ctx = cv.getContext("2d");
+      const w = cv.width, h = cv.height;
+      ctx.clearRect(0, 0, w, h);
+      const data = buffer.getChannelData(0);
+      const step = Math.max(1, Math.floor(data.length / w));
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      for (let x = 0; x < w; x++) {
+        let min = 1, max = -1;
+        const start = x * step;
+        for (let i = 0; i < step && start + i < data.length; i++) {
+          const v = data[start + i];
+          if (v < min) min = v;
+          if (v > max) max = v;
+        }
+        ctx.moveTo(x, (1 - max) * h * 0.5);
+        ctx.lineTo(x, (1 - min) * h * 0.5);
+      }
+      ctx.stroke();
+    },
+    async refresh() {
+      const statusEl = document.getElementById("baStatus");
+      const blob = H.Recorder?.lastBlob || H.StudioPro?.lastBlob || null;
+      if (!blob) {
+        if (statusEl) statusEl.textContent = "لا يوجد تسجيل بعد — سجّل صوتك أولاً ثم اضغط «تحديث المقارنة».";
+        return false;
+      }
+      if (statusEl) statusEl.textContent = "⏳ جارٍ تجهيز نسختَي «قبل» و«بعد»...";
+      try {
+        if (this.origUrl) URL.revokeObjectURL(this.origUrl);
+        if (this.procUrl) URL.revokeObjectURL(this.procUrl);
+        this.origUrl = URL.createObjectURL(blob);
+        const procBlob = (typeof H.renderFx === "function") ? await H.renderFx(blob) : blob;
+        this.procUrl = URL.createObjectURL(procBlob || blob);
+
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const [ab1, ab2] = await Promise.all([blob.arrayBuffer(), (procBlob || blob).arrayBuffer()]);
+        const [buf1, buf2] = await Promise.all([ctx.decodeAudioData(ab1.slice(0)), ctx.decodeAudioData(ab2.slice(0))]);
+        this.drawWave("baOrigWave", buf1, "#8cf0ff");
+        this.drawWave("baProcWave", buf2, "#b68cff");
+        try { await ctx.close(); } catch (e) {}
+
+        this.origAudio = new Audio(this.origUrl);
+        this.procAudio = new Audio(this.procUrl);
+        if (statusEl) statusEl.textContent = `✅ جاهز للمقارنة! المدة: ${buf1.duration.toFixed(1)} ثانية — بدّل بين «قبل» و«بعد» أثناء التشغيل.`;
+        return true;
+      } catch (e) {
+        if (statusEl) statusEl.textContent = "تعذّر تجهيز المقارنة: " + (e?.message || e);
+        return false;
+      }
+    },
+    play(which) {
+      const target = which === "proc" ? this.procAudio : this.origAudio;
+      if (!target) {
+        this.refresh().then((ok) => { if (ok) this.play(which); });
+        return;
+      }
+      AudioCoordinator.stopConflicting("baCompare");
+      const currentT = (this.activeAudio && !this.activeAudio.paused) ? this.activeAudio.currentTime : 0;
+      this.stop();
+      target.currentTime = Math.min(currentT, isFinite(target.duration) ? Math.max(0, target.duration - 0.1) : 0);
+      target.play().catch(() => {});
+      this.activeAudio = target;
+      const statusEl = document.getElementById("baStatus");
+      if (statusEl) statusEl.textContent = which === "proc" ? "▶ يعمل الآن: بعد المعالجة" : "▶ يعمل الآن: قبل المعالجة (الأصل)";
+    },
+    stop() {
+      [this.origAudio, this.procAudio].forEach((a) => { if (a) { a.pause(); } });
+      this.activeAudio = null;
+    },
+    init() {
+      document.getElementById("baRefreshBtn")?.addEventListener("click", () => this.refresh());
+      document.getElementById("baPlayOrig")?.addEventListener("click", () => this.play("orig"));
+      document.getElementById("baPlayProc")?.addEventListener("click", () => this.play("proc"));
+      document.getElementById("baStop")?.addEventListener("click", () => this.stop());
+    }
+  };
+
+  /* ============================================================
+     6) حزمة جلسة كاملة JSON (FullSessionBundle)
+     ============================================================ */
+  const LEARN_KEYS = ["hft-learn-path", "hft-daily-task", "hft-learn-challenges", "hft-coach-stats", "hft-training-plan", "hft-floating-lyrics", "hft-range", "hft-simple"];
+  const FullSessionBundle = {
+    exportBundle() {
+      const learning = {};
+      LEARN_KEYS.forEach((k) => {
+        try {
+          const v = localStorage.getItem(k);
+          if (v !== null) learning[k] = v;
+        } catch (e) {}
+      });
+      const bundle = {
+        format: "hft-session-bundle",
+        version: "1.28.0",
+        exportedAt: new Date().toISOString(),
+        project: typeof H.projectSnapshot === "function" ? H.projectSnapshot() : {},
+        cycle: H.RhythmCycles?.cur || "reach",
+        lyrics: {
+          floating: document.getElementById("flpText")?.value || "",
+          studio: document.getElementById("mcInput")?.value || "",
+        },
+        melody: H.MelodySketch?.cells || H.MelodySketch?.notes || null,
+        learning,
+      };
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `aura-session-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      if (typeof toast === "function") toast("📦", "تم تصدير حزمة الجلسة الكاملة");
+      return bundle;
+    },
+    importBundle(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result || "{}"));
+          if (data.project && typeof H.applyProject === "function") H.applyProject(data.project);
+          if (data.cycle && H.RhythmCycles) {
+            H.RhythmCycles.cur = data.cycle;
+            H.RhythmCycles.render?.();
+          }
+          if (data.lyrics) {
+            const flp = document.getElementById("flpText");
+            if (flp && typeof data.lyrics.floating === "string") {
+              flp.value = data.lyrics.floating;
+              try { localStorage.setItem("hft-floating-lyrics", flp.value); } catch (e) {}
+            }
+            const mc = document.getElementById("mcInput");
+            if (mc && typeof data.lyrics.studio === "string") mc.value = data.lyrics.studio;
+          }
+          if (data.learning && typeof data.learning === "object") {
+            Object.entries(data.learning).forEach(([k, v]) => {
+              try { localStorage.setItem(k, String(v)); } catch (e) {}
+            });
+          }
+          if (typeof toast === "function") toast("✅", "تم استيراد حزمة الجلسة الكاملة بنجاح");
+          updateStatusIndicators();
+        } catch (e) {
+          if (typeof toast === "function") toast("⚠️", "ملف الجلسة غير صالح", false);
+        }
+      };
+      reader.readAsText(file);
+    },
+    init() {
+      const impInput = document.getElementById("bundleImportFile");
+      document.getElementById("bundleExportBtn")?.addEventListener("click", () => this.exportBundle());
+      document.getElementById("bundleImportBtn")?.addEventListener("click", () => impInput?.click());
+      impInput?.addEventListener("change", () => {
+        if (impInput.files?.[0]) this.importBundle(impInput.files[0]);
+        impInput.value = "";
+      });
+    }
+  };
+
+  /* ============================================================
+     7) مؤشر الحالة المختصر في شريط الحالة (بدون لمس canvas)
+     ============================================================ */
+  function updateStatusIndicators() {
+    const modeEl = document.getElementById("sbMode");
+    const storeEl = document.getElementById("sbStorage");
+    if (modeEl) {
+      const hasAiKey = Boolean((H.Aura?.key || "").trim() || (typeof window.getStoredApiKey === "function" && window.getStoredApiKey()));
+      modeEl.textContent = hasAiKey ? "🟣 متصل بـ AI" : "🟢 أوفلاين محلي";
+    }
+    if (storeEl) {
+      try {
+        const count = localStorage.length;
+        storeEl.textContent = `💾 محفوظات: ${count}`;
+      } catch (e) {
+        storeEl.textContent = "💾 التخزين مقيّد";
+      }
+    }
+  }
+
+  /* ============================================================
+     8) واجهة الوحدات الموحدة (window.HFTModules)
+     ============================================================ */
+  window.HFTModules = {
+    AudioEngine: { Audio: H.Audio_, Loop: H.Loop, Metro: H.Metro, Recorder: H.Recorder, renderFx: H.renderFx, bufferToWav: H.bufferToWav, bufferToMp3: H.bufferToMp3 },
+    StageCanvas: { Wave: H.Wave, Spectrum: H.Spectrum, applyTheme: H.applyTheme },
+    StorageManager: { Lib: H.Lib, projectSnapshot: H.projectSnapshot, applyProject: H.applyProject, FullSessionBundle },
+    UIController,
+    AuraAssistant: { Aura: H.Aura, tools: H.AURA_TOOLS, Voice: H.Voice },
+    AudioCoordinator,
+    ArabicRhythmGen,
+    FloatingLyricsPad,
+    BeforeAfterCompare,
+    FullSessionBundle,
+  };
+
+  UIController.init();
+  ArabicRhythmGen.init();
+  FloatingLyricsPad.init();
+  BeforeAfterCompare.init();
+  FullSessionBundle.init();
+  updateStatusIndicators();
+  window.addEventListener("storage", updateStatusIndicators);
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#auraSaveKey, #auraClearKey, #save-api-key-btn, #clear-api-key-btn")) {
+      setTimeout(updateStatusIndicators, 80);
+    }
+  });
 })();
 </script>
 </body>
