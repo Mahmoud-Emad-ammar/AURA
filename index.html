@@ -8664,7 +8664,10 @@ ${toolsList}
     let model = this.model;
     if (activeKey.startsWith("AIza") && (!endpoint || endpoint.includes("api.openai.com"))) {
       endpoint = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
-      model = "gemini-2.5-flash";
+      model = "gemini-3.5-flash-lite";
+    }
+    if (endpoint.includes("generativelanguage.googleapis.com") && (model === "gemini-2.0-flash" || model === "gemini-2.5-flash" || !model)) {
+      model = "gemini-3.5-flash-lite";
     }
     const res = await fetch(endpoint, {
       method: "POST",
@@ -10486,7 +10489,7 @@ const AIProviders = {
   list: [
     { id: "openai", name: "OpenAI", endpoint: "https://api.openai.com/v1/chat/completions", model: "gpt-4o-mini", url: "https://platform.openai.com/api-keys", note: "أشهر مزوّد — بتاخد المفتاح من الرابط" },
     { id: "openrouter", name: "OpenRouter", endpoint: "https://openrouter.ai/api/v1/chat/completions", model: "openai/gpt-4o-mini", url: "https://openrouter.ai/keys", note: "فيه موديلات مجانية" },
-    { id: "gemini", name: "Google Gemini", endpoint: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", model: "gemini-2.5-flash", url: "https://aistudio.google.com/apikey", note: "مفتاح مجاني من Google AI Studio" },
+    { id: "gemini", name: "Google Gemini", endpoint: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", model: "gemini-3.5-flash-lite", url: "https://aistudio.google.com/apikey", note: "مفتاح مجاني من Google AI Studio" },
     { id: "groq", name: "Groq", endpoint: "https://api.groq.com/openai/v1/chat/completions", model: "llama-3.3-70b-versatile", url: "https://console.groq.com/keys", note: "سريع جداً ومفتاح مجاني" },
     { id: "deepseek", name: "DeepSeek", endpoint: "https://api.deepseek.com/chat/completions", model: "deepseek-chat", url: "https://platform.deepseek.com/api_keys", note: "رخيص جداً" },
     { id: "ollama", name: "Ollama على جهازك", endpoint: "http://localhost:11434/v1/chat/completions", model: "llama3.2", url: "", note: "موديل محلي بالكامل — من غير مفتاح" },
@@ -10531,8 +10534,12 @@ const AIProviders = {
     let model = (moEl?.value || "").trim();
     if (key.startsWith("AIza") && (!endpoint || endpoint.includes("api.openai.com"))) {
       endpoint = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
-      model = "gemini-2.5-flash";
+      model = "gemini-3.5-flash-lite";
       if (epEl) epEl.value = endpoint;
+      if (moEl) moEl.value = model;
+    }
+    if (endpoint.includes("generativelanguage.googleapis.com") && (!model || model === "gemini-2.0-flash" || model === "gemini-2.5-flash")) {
+      model = "gemini-3.5-flash-lite";
       if (moEl) moEl.value = model;
     }
     if (!endpoint) { toast("⚠️", "اختار مزوّد الأول", false); return false; }
@@ -16293,13 +16300,13 @@ console.log("%cمسرح الترددات المخفية جاهز 🎭", "color:#
     const auraEpEl = document.getElementById("auraEndpoint");
     const auraMoEl = document.getElementById("auraModel");
     const geminiEp = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
-    const geminiModel = "gemini-2.5-flash";
+    const geminiModel = "gemini-3.5-flash-lite";
     if (auraKeyEl) auraKeyEl.value = cleanKey;
     if (cleanKey) {
       if (auraEpEl && (!auraEpEl.value.trim() || auraEpEl.value.includes("api.openai.com") || auraEpEl.value.includes("generativelanguage.googleapis.com"))) {
         auraEpEl.value = geminiEp;
       }
-      if (auraMoEl && (!auraMoEl.value.trim() || auraMoEl.value === "gpt-4o-mini" || auraMoEl.value === "gemini-2.0-flash")) {
+      if (auraMoEl && (!auraMoEl.value.trim() || auraMoEl.value === "gpt-4o-mini" || auraMoEl.value === "gemini-2.0-flash" || auraMoEl.value === "gemini-2.5-flash")) {
         auraMoEl.value = geminiModel;
       }
     }
@@ -16363,7 +16370,7 @@ console.log("%cمسرح الترددات المخفية جاهز 🎭", "color:#
       throw new Error("أدخل مفتاح API واحفظه أولاً قبل الإرسال.");
     }
 
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
 
     const response = await fetch(endpoint, {
       method: "POST",

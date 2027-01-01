@@ -6,7 +6,7 @@
    ================================================================ */
 "use strict";
 
-const VERSION = "hft-v1.27.2";
+const VERSION = "hft-v1.27.3";
 const CACHE_NAME = `hft-cache-${VERSION}`;
 
 const PRECACHE_URLS = [
