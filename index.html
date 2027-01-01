@@ -8659,11 +8659,18 @@ ${toolsList}
   },
 
   async callAI(text) {
-    const res = await fetch(this.endpoint, {
+    const activeKey = (this.key || (typeof window.getStoredApiKey === "function" ? window.getStoredApiKey() : "")).trim();
+    let endpoint = this.endpoint;
+    let model = this.model;
+    if (activeKey.startsWith("AIza") && (!endpoint || endpoint.includes("api.openai.com"))) {
+      endpoint = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+      model = "gemini-2.5-flash";
+    }
+    const res = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + this.key },
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + activeKey },
       body: JSON.stringify({
-        model: this.model,
+        model,
         messages: [
           { role: "system", content: this.systemPrompt() },
           ...this.history.map((m) => ({ role: m.role, content: m.content })),
@@ -10479,7 +10486,7 @@ const AIProviders = {
   list: [
     { id: "openai", name: "OpenAI", endpoint: "https://api.openai.com/v1/chat/completions", model: "gpt-4o-mini", url: "https://platform.openai.com/api-keys", note: "أشهر مزوّد — بتاخد المفتاح من الرابط" },
     { id: "openrouter", name: "OpenRouter", endpoint: "https://openrouter.ai/api/v1/chat/completions", model: "openai/gpt-4o-mini", url: "https://openrouter.ai/keys", note: "فيه موديلات مجانية" },
-    { id: "gemini", name: "Google Gemini", endpoint: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", model: "gemini-2.0-flash", url: "https://aistudio.google.com/apikey", note: "مفتاح مجاني من Google AI Studio" },
+    { id: "gemini", name: "Google Gemini", endpoint: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", model: "gemini-2.5-flash", url: "https://aistudio.google.com/apikey", note: "مفتاح مجاني من Google AI Studio" },
     { id: "groq", name: "Groq", endpoint: "https://api.groq.com/openai/v1/chat/completions", model: "llama-3.3-70b-versatile", url: "https://console.groq.com/keys", note: "سريع جداً ومفتاح مجاني" },
     { id: "deepseek", name: "DeepSeek", endpoint: "https://api.deepseek.com/chat/completions", model: "deepseek-chat", url: "https://platform.deepseek.com/api_keys", note: "رخيص جداً" },
     { id: "ollama", name: "Ollama على جهازك", endpoint: "http://localhost:11434/v1/chat/completions", model: "llama3.2", url: "", note: "موديل محلي بالكامل — من غير مفتاح" },
@@ -10511,9 +10518,23 @@ const AIProviders = {
     toast("🔌", `اتظبّط: ${p.name}${p.note ? " — " + p.note : ""}`);
   },
   async test() {
-    const key = (document.getElementById("auraKey")?.value || "").trim();
-    const endpoint = (document.getElementById("auraEndpoint")?.value || "").trim();
-    const model = (document.getElementById("auraModel")?.value || "").trim();
+    let key = (document.getElementById("auraKey")?.value || "").trim();
+    if (!key) {
+      key = (document.getElementById("gemini-api-key-input")?.value || "").trim();
+    }
+    if (!key && typeof window.getStoredApiKey === "function") {
+      key = window.getStoredApiKey();
+    }
+    const epEl = document.getElementById("auraEndpoint");
+    const moEl = document.getElementById("auraModel");
+    let endpoint = (epEl?.value || "").trim();
+    let model = (moEl?.value || "").trim();
+    if (key.startsWith("AIza") && (!endpoint || endpoint.includes("api.openai.com"))) {
+      endpoint = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+      model = "gemini-2.5-flash";
+      if (epEl) epEl.value = endpoint;
+      if (moEl) moEl.value = model;
+    }
     if (!endpoint) { toast("⚠️", "اختار مزوّد الأول", false); return false; }
     const out = document.getElementById("auraTestOut");
     if (out) { out.hidden = false; out.textContent = "⏳ بنجرّب الاتصال…"; }
@@ -10526,12 +10547,12 @@ const AIProviders = {
         body: JSON.stringify({
           model,
           messages: [{ role: "user", content: "قل كلمة: تمام" }],
-          max_tokens: 8,
+          max_tokens: 32,
         }),
       });
       if (!res.ok) {
         const txt = await res.text().catch(() => "");
-        const msg = `الخدمة رجعت ${res.status}` + (txt ? ` — ${txt.slice(0, 120)}` : "");
+        const msg = `الخدمة رجعت ${res.status}` + (txt ? ` — ${txt.slice(0, 140)}` : "");
         if (out) out.textContent = "❌ " + msg;
         toast("⚠️", msg, false);
         return false;
@@ -16267,6 +16288,39 @@ console.log("%cمسرح الترددات المخفية جاهز 🎭", "color:#
     }
   }
 
+  function syncToAura(cleanKey) {
+    const auraKeyEl = document.getElementById("auraKey");
+    const auraEpEl = document.getElementById("auraEndpoint");
+    const auraMoEl = document.getElementById("auraModel");
+    const geminiEp = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+    const geminiModel = "gemini-2.5-flash";
+    if (auraKeyEl) auraKeyEl.value = cleanKey;
+    if (cleanKey) {
+      if (auraEpEl && (!auraEpEl.value.trim() || auraEpEl.value.includes("api.openai.com") || auraEpEl.value.includes("generativelanguage.googleapis.com"))) {
+        auraEpEl.value = geminiEp;
+      }
+      if (auraMoEl && (!auraMoEl.value.trim() || auraMoEl.value === "gpt-4o-mini" || auraMoEl.value === "gemini-2.0-flash")) {
+        auraMoEl.value = geminiModel;
+      }
+    }
+    try {
+      const auraObj = window.HFT?.Aura;
+      if (auraObj) {
+        auraObj.key = cleanKey;
+        if (cleanKey) {
+          auraObj.endpoint = auraEpEl?.value.trim() || geminiEp;
+          auraObj.model = auraMoEl?.value.trim() || geminiModel;
+          localStorage.setItem("hft-aura-key", auraObj.key);
+          localStorage.setItem("hft-aura-endpoint", auraObj.endpoint);
+          localStorage.setItem("hft-aura-model", auraObj.model);
+        } else {
+          localStorage.removeItem("hft-aura-key");
+        }
+        auraObj.updateState?.();
+      }
+    } catch (e) { /* تجاهل */ }
+  }
+
   // تحميل المفتاح المحفوظ مسبقاً عند فتح الصفحة
   const existingKey = readKey();
   if (existingKey) {
@@ -16282,7 +16336,8 @@ console.log("%cمسرح الترددات المخفية جاهز 🎭", "color:#
     }
     try {
       localStorage.setItem(STORAGE_KEY, cleanKey);
-      setStatus("تم حفظ المفتاح في متصفحك فقط");
+      syncToAura(cleanKey);
+      setStatus("تم حفظ المفتاح وتجهيز Gemini — تقدر تضغط «اختبر الاتصال» دلوقتي");
     } catch (e) {
       setStatus("تعذّر الحفظ في المتصفح (قد يكون التخزين المحلي معطّلاً)", true);
     }
@@ -16293,6 +16348,7 @@ console.log("%cمسرح الترددات المخفية جاهز 🎭", "color:#
       localStorage.removeItem(STORAGE_KEY);
     } catch (e) { /* تجاهل */ }
     inputEl.value = "";
+    syncToAura("");
     setStatus("تم حذف المفتاح من المتصفح");
   });
 
