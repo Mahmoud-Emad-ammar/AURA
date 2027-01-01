@@ -8659,7 +8659,11 @@ ${toolsList}
   },
 
   async callAI(text) {
-    const activeKey = (this.key || (typeof window.getStoredApiKey === "function" ? window.getStoredApiKey() : "")).trim();
+    const activeKey = (this.key || (typeof window.getStoredApiKey === "function" ? window.getStoredApiKey() : ""))
+      .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF\s]+/g, "");
+    if (activeKey && !/^[\x21-\x7E]+$/.test(activeKey)) {
+      throw new Error("المفتاح فيه حروف عربي أو رموز غير صالحة — أعد نسخ المفتاح من Google AI Studio.");
+    }
     let endpoint = this.endpoint;
     let model = this.model;
     if (activeKey.startsWith("AIza") && (!endpoint || endpoint.includes("api.openai.com"))) {
@@ -10543,6 +10547,16 @@ const AIProviders = {
       if (moEl) moEl.value = model;
     }
     if (!endpoint) { toast("⚠️", "اختار مزوّد الأول", false); return false; }
+    if (key) {
+      key = key.replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF\s]+/g, "");
+      if (!/^[\x21-\x7E]+$/.test(key)) {
+        const outEl = document.getElementById("auraTestOut");
+        const badMsg = "المفتاح فيه حروف عربي أو رموز غريبة — امسح الخانة وانسخ مفتاح Google بس (مفيهوش عربي ولا مسافات، وغالباً بيبدأ بـ AIza).";
+        if (outEl) { outEl.hidden = false; outEl.textContent = "❌ " + badMsg; }
+        toast("⚠️", badMsg, false);
+        return false;
+      }
+    }
     const out = document.getElementById("auraTestOut");
     if (out) { out.hidden = false; out.textContent = "⏳ بنجرّب الاتصال…"; }
     try {
